@@ -70,6 +70,22 @@ Polls open and close on their own: `polls:sync` runs every minute through Larave
 
 As tag pairs, `polls` and `polls:archive` expose their data (`question`, `options`, `results`, `status`, `is_open`, `closes_on_text`, and more) so you can write your own markup.
 
+### Showing only the winner
+
+By default a closed poll shows its ranking with votes and percentages. When publishing the counts isn't welcome (say, the runners-up are your own players), set **When closed, show → Winner** on the poll. The counts then stay out of the page and out of the state endpoint, and the poll shows the image uploaded in **Winner image** (e.g. the announcement you post on social media), or, until there is one, the winning answer on its own.
+
+In your own markup, `shows_winner`, `winner_image`, `winner_image_alt` and `winners` cover this case:
+
+```antlers
+{{ polls :poll="poll" }}
+    {{ if shows_winner && winner_image }}
+        {{ winner_image }}<img src="{{ glide:url width='1080' }}" alt="{{ winner_image_alt }}">{{ /winner_image }}
+    {{ /if }}
+{{ /polls }}
+```
+
+Duplicating a poll in the control panel copies its winner image too. To leave it behind, add `duplicate: false` to the `winner_image` and `winner_image_alt` fields of your blueprint.
+
 ### Front-end script
 
 Include the script on pages that show polls. It fetches the visitor's state and sends votes without reloading the page. It sets itself up on import:

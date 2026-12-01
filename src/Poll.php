@@ -3,6 +3,7 @@
 namespace Aldanux\StatamicPolls;
 
 use Aldanux\StatamicPolls\Enums\Audience;
+use Aldanux\StatamicPolls\Enums\ClosedDisplay;
 use Aldanux\StatamicPolls\Enums\PollStatus;
 use Aldanux\StatamicPolls\Enums\ResultsVisibility;
 use Aldanux\StatamicPolls\Options\OptionResolver;
@@ -111,13 +112,19 @@ class Poll
         return ResultsVisibility::tryFrom((string) $this->root()->value('results_visibility')) ?? ResultsVisibility::AfterClose;
     }
 
+    public function closedDisplay(): ClosedDisplay
+    {
+        return ClosedDisplay::tryFrom((string) $this->root()->value('closed_display')) ?? ClosedDisplay::Results;
+    }
+
     /**
-     * Whether a visitor may see the counts right now.
+     * Whether a visitor may see the counts right now. A closed poll set to show only its
+     * winner never publishes them, not even through the state endpoint.
      */
     public function resultsVisibleTo(bool $hasVoted): bool
     {
         if ($this->status() === PollStatus::Closed) {
-            return true;
+            return $this->closedDisplay() === ClosedDisplay::Results;
         }
 
         return match ($this->resultsVisibility()) {

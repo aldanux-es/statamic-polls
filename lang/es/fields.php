@@ -35,4 +35,12 @@ return [
     'results_after_close' => 'Al cerrar',
     'results_after_vote' => 'Tras votar',
     'results_always' => 'Siempre',
+    'closed_display' => 'Al cerrar, mostrar',
+    'closed_display_instructions' => 'La clasificación con votos y porcentajes, o solo el ganador (sin cifras en ningún sitio).',
+    'closed_display_results' => 'Resultados',
+    'closed_display_winner' => 'Ganador',
+    'winner_image' => 'Imagen del ganador',
+    'winner_image_instructions' => 'Se muestra en lugar de los resultados cuando cierra la votación. Sin imagen, se muestra solo el ganador.',
+    'winner_image_alt' => 'Descripción de la imagen',
+    'winner_image_alt_instructions' => 'Texto alternativo para lectores de pantalla. Si se deja vacío: «Ganador: y el nombre».',
 ];

@@ -23,4 +23,5 @@ return [
     'too_many_attempts' => 'Too many attempts. Please wait a moment and try again.',
     'verification_failed' => 'We could not verify you are not a robot. Please try again.',
     'verification_pending' => 'Please wait a moment while we check you are not a robot.',
+    'winner_alt' => 'Winner: :name',
 ];

@@ -297,6 +297,41 @@ it('renders cache-safe markup: a form while open, the final ranking once closed'
         ->not->toContain('<form');
 });
 
+it('shows only the winner of a closed poll set to, with no counts anywhere', function () {
+    person('Nine');
+    $poll = poll(['closed_display' => 'winner']);
+    vote($poll->id(), 'text:other')->assertOk();
+    $this->travelTo(now()->setDate(2026, 12, 1));
+    $this->artisan('polls:sync');
+
+    expect(render('{{ polls :poll="poll" }}', ['poll' => $poll->id()]))
+        ->toContain('poll__winner')
+        ->toContain('Someone else')
+        ->not->toContain('<progress')
+        ->not->toContain('Nine')
+        ->not->toContain('1 vote')
+        ->and(render('{{ polls :poll="poll" }}{{ shows_winner ? "yes" : "no" }}|{{ winner:label }}|{{ total_votes }}|{{ winner_image_alt }}{{ /polls }}', ['poll' => $poll->id()]))
+        ->toBe('yes|Someone else||Winner: Someone else')
+        ->and(render('{{ polls:winner group="player-of-the-month" }}{{ winner:label }}{{ winner:votes }}{{ /polls:winner }}'))
+        ->toBe('Someone else');
+
+    $this->withCredentials()->getJson("/!/statamic-polls/polls/{$poll->id()}/state")
+        ->assertOk()
+        ->assertJsonPath('status', 'closed')
+        ->assertJsonPath('results', null);
+});
+
+it('keeps showing the ranking of closed polls by default', function () {
+    $poll = poll();
+    vote($poll->id(), 'text:other')->assertOk();
+    $this->travelTo(now()->setDate(2026, 12, 1));
+    $this->artisan('polls:sync');
+
+    expect(Poll::fromEntry($poll)->resultsVisibleTo(false))->toBeTrue()
+        ->and(render('{{ polls :poll="poll" }}{{ shows_results ? "yes" : "no" }}{{ /polls }}', ['poll' => $poll->id()]))->toBe('yes')
+        ->and(render('{{ polls:winner group="player-of-the-month" }}{{ winner:label }} {{ winner:percent }}% {{ winner:votes }}{{ /polls:winner }}'))->toBe('Someone else 100% 1');
+});
+
 it('lists the opened polls of a group, newest first, and the latest winner', function () {
     poll(['title' => 'October', 'opens_at' => '2026-10-01 00:00', 'closes_at' => '2026-10-31 22:59']);
     poll(['title' => 'November']);

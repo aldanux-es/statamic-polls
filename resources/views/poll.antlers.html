@@ -87,6 +87,26 @@
         <p class="poll__login" data-poll-login hidden>{{ trans key="statamic-polls::messages.login_required" }}</p>
 
         <ol class="poll__results" data-poll-live-results hidden></ol>
+    {{ elseif shows_winner }}
+        {{# Winner-only polls: no counts in the markup. The editors' image, or the winner itself. #}}
+        <div class="poll__winner">
+            {{ if winner_image }}
+                {{ winner_image }}
+                    <img class="poll__winner-image" src="{{ glide:url width='1080' fit='max' }}" alt="{{ winner_image_alt }}" width="{{ width }}" height="{{ height }}" loading="lazy">
+                {{ /winner_image }}
+            {{ else }}
+                <p class="poll__notice">{{ trans key="statamic-polls::messages.closed" }}</p>
+                {{ winners }}
+                    <p class="poll__result poll__result--winner">
+                        {{ if image }}
+                            <img class="poll__image" src="{{ glide:image width='160' height='160' fit='crop_focal' }}" alt="" width="80" height="80" loading="lazy">
+                        {{ /if }}
+                        <span class="poll__badge">{{ trans key="statamic-polls::messages.winner" }}</span>
+                        <span class="poll__label">{{ label }}</span>
+                    </p>
+                {{ /winners }}
+            {{ /if }}
+        </div>
     {{ else }}
         <p class="poll__notice">{{ trans key="statamic-polls::messages.closed" }} · {{ total_votes_text }}</p>
 

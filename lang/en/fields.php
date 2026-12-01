@@ -35,4 +35,12 @@ return [
     'results_after_close' => 'When closed',
     'results_after_vote' => 'After voting',
     'results_always' => 'Always',
+    'closed_display' => 'When closed, show',
+    'closed_display_instructions' => 'The ranking with votes and percentages, or only the winner (no counts anywhere).',
+    'closed_display_results' => 'Results',
+    'closed_display_winner' => 'Winner',
+    'winner_image' => 'Winner image',
+    'winner_image_instructions' => 'Shown instead of the results once the poll closes. Without it, the winning answer is shown on its own.',
+    'winner_image_alt' => 'Image description',
+    'winner_image_alt_instructions' => 'Alternative text for screen readers. If empty: «Winner: followed by the name».',
 ];

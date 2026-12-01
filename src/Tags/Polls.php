@@ -3,6 +3,7 @@
 namespace Aldanux\StatamicPolls\Tags;
 
 use Aldanux\StatamicPolls\Enums\Audience;
+use Aldanux\StatamicPolls\Enums\ClosedDisplay;
 use Aldanux\StatamicPolls\Enums\PollStatus;
 use Aldanux\StatamicPolls\Enums\VoteOutcome;
 use Aldanux\StatamicPolls\Options\PollOption;
@@ -112,9 +113,8 @@ class Polls extends Tags
         }
 
         $data = $this->pollData($poll);
-        $winners = array_values(array_filter($data['results'] ?? [], fn (array $option): bool => $option['is_winner']));
 
-        return ['poll' => $data, 'winners' => $winners, 'winner' => $winners[0] ?? null];
+        return ['poll' => $data, 'winners' => $data['winners'], 'winner' => $data['winner']];
     }
 
     /**
@@ -127,20 +127,39 @@ class Polls extends Tags
         $site = $poll->site();
         $options = $poll->options();
         $results = null;
+        $winners = [];
+        $isClosed = $status === PollStatus::Closed;
+        $showsResults = $isClosed && $poll->closedDisplay() === ClosedDisplay::Results;
 
         // Only final results go in the markup: live counts would be frozen in the static cache.
-        if ($status === PollStatus::Closed) {
+        if ($isClosed) {
             $tally = $manager->results($poll);
             $optionsByKey = $options->keyBy(fn (PollOption $option): string => $option->key);
 
-            $results = collect($tally->options())
-                ->map(fn (array $result): array => [
-                    ...$optionsByKey[$result['key']]->toTemplateData($site),
-                    ...$result,
-                    'votes_text' => trans_choice('statamic-polls::messages.votes', $result['votes'], [], $this->locale($site)),
-                ])
+            // Winner-only polls keep the counts out of the markup altogether, not just hidden.
+            $winners = collect($tally->winners())
+                ->map(fn (string $key): array => [...$optionsByKey[$key]->toTemplateData($site), 'is_winner' => true])
                 ->all();
+
+            if ($showsResults) {
+                $results = collect($tally->options())
+                    ->map(fn (array $result): array => [
+                        ...$optionsByKey[$result['key']]->toTemplateData($site),
+                        ...$result,
+                        'votes_text' => trans_choice('statamic-polls::messages.votes', $result['votes'], [], $this->locale($site)),
+                    ])
+                    ->all();
+
+                // With the ranking public, the winners keep their counts too ({{ winner:percent }}).
+                $winners = array_values(array_filter($results, fn (array $result): bool => $result['is_winner']));
+            }
         }
+
+        // Augmenting an empty assets field still asks for its container, so only when set.
+        $winnerImage = $isClosed && ! $showsResults && filled($poll->entry()->value('winner_image'))
+            ? $poll->entry()->augmentedValue('winner_image')->value()
+            : null;
+        $winnerImageAlt = trim((string) $poll->entry()->value('winner_image_alt'));
 
         $opensAt = $this->displayDate($poll->opensAt());
         $closesAt = $this->displayDate($poll->closesAt());
@@ -155,7 +174,10 @@ class Polls extends Tags
             'status' => $status->value,
             'is_scheduled' => $status === PollStatus::Scheduled,
             'is_open' => $status === PollStatus::Open,
-            'is_closed' => $status === PollStatus::Closed,
+            'is_closed' => $isClosed,
+            'closed_display' => $poll->closedDisplay()->value,
+            'shows_results' => $showsResults,
+            'shows_winner' => $isClosed && ! $showsResults,
             'opens_at' => $opensAt,
             'closes_at' => $closesAt,
             'opens_on_text' => $opensAt ? $this->sentence('opens_on', $opensAt, $site) : null,
@@ -166,6 +188,10 @@ class Polls extends Tags
             'results' => $results,
             'total_votes' => $results === null ? null : array_sum(array_column($results, 'votes')),
             'total_votes_text' => $results === null ? null : trans_choice('statamic-polls::messages.votes', array_sum(array_column($results, 'votes')), [], $this->locale($site)),
+            'winners' => $winners,
+            'winner' => $winners[0] ?? null,
+            'winner_image' => $winnerImage,
+            'winner_image_alt' => $winnerImageAlt !== '' ? $winnerImageAlt : ($winners === [] ? $poll->title() : __('statamic-polls::messages.winner_alt', ['name' => collect($winners)->pluck('label')->join(', ')], $this->locale($site))),
             'state_url' => route('statamic.statamic-polls.state', ['poll' => $poll->id(), 'site' => $site], false),
             'vote_url' => route('statamic.statamic-polls.vote', ['poll' => $poll->id()], false),
             'honeypot' => config('statamic-polls.protection.honeypot'),

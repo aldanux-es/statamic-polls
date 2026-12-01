@@ -194,3 +194,35 @@ tabs:
                 after_close: 'statamic-polls::fields.results_after_close'
                 after_vote: 'statamic-polls::fields.results_after_vote'
                 always: 'statamic-polls::fields.results_always'
+          -
+            handle: closed_display
+            field:
+              type: button_group
+              display: 'statamic-polls::fields.closed_display'
+              instructions: 'statamic-polls::fields.closed_display_instructions'
+              default: results
+              localizable: false
+              options:
+                results: 'statamic-polls::fields.closed_display_results'
+                winner: 'statamic-polls::fields.closed_display_winner'
+          -
+            handle: winner_image
+            field:
+              type: assets
+              display: 'statamic-polls::fields.winner_image'
+              instructions: 'statamic-polls::fields.winner_image_instructions'
+              max_files: 1
+              mode: list
+              container: null
+              localizable: true
+              if:
+                closed_display: 'equals winner'
+          -
+            handle: winner_image_alt
+            field:
+              type: text
+              display: 'statamic-polls::fields.winner_image_alt'
+              instructions: 'statamic-polls::fields.winner_image_alt_instructions'
+              localizable: true
+              if:
+                closed_display: 'equals winner'

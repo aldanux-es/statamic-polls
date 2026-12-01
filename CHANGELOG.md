@@ -2,6 +2,17 @@
 
 All notable changes to this addon are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- Per-poll "When closed, show" setting (`closed_display`): the ranking with counts (`results`, the default — nothing changes for existing polls) or only the winner (`winner`). Winner-only polls never publish counts — neither in the markup nor through the state endpoint — and show an image uploaded in the control panel (`winner_image`, with its alternative text in `winner_image_alt`), or the winning answer when there is none yet. Useful when publishing how many votes each nominee got would embarrass the runners-up.
+- The poll tag exposes `closed_display`, `shows_results`, `shows_winner`, `winners`, `winner`, `winner_image` and `winner_image_alt`. `{{ polls:winner }}` works in both modes: with `votes` and `percent` as before for polls that show results, without counts for winner-only polls.
+
+### Upgrading
+
+- Add the `closed_display`, `winner_image` and `winner_image_alt` fields to existing poll blueprints (copy them from `resources/stubs/poll.yaml`, setting the asset container). Without them every poll keeps showing its results. Published `poll` views need the new `{{ elseif shows_winner }}` branch to show the winner; until then winner-only polls show the "Voting closed" notice with no ranking.
+
 ## [0.1.2] - 2026-11-06
 
 ### Fixed
